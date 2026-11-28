@@ -1,0 +1,76 @@
+name: Mobile (Android APK)
+
+on:
+  push:
+    paths: ["mobile/**", ".github/workflows/mobile.yml"]
+  pull_request:
+    paths: ["mobile/**", ".github/workflows/mobile.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+        shell: bash -eo pipefail {0}
+    env:
+      # Repo Settings → Secrets and variables → Actions:
+      #   Variables: API_URL (masalan https://api.domen.uz)
+      #   Secrets:   MAPS_API_KEY (Google Maps Android API key, ixtiyoriy)
+      API_URL: ${{ vars.API_URL || 'http://10.0.2.2:8000' }}
+      MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
+      HAS_MAPS_KEY: ${{ secrets.MAPS_API_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Flutter versiyasi
+        run: flutter --version 2>&1 | tee -a $GITHUB_WORKSPACE/ci.log
+      - name: Platform fayllarini yaratish (android/ios)
+        run: |
+          flutter create --org uz.livemap --project-name radar --platforms android,ios . 2>&1 | tail -5 | tee -a $GITHUB_WORKSPACE/ci.log
+          python3 tool/patch_android.py | tee -a $GITHUB_WORKSPACE/ci.log
+          python3 tool/patch_ios.py | tee -a $GITHUB_WORKSPACE/ci.log
+      - name: Paketlar
+        run: flutter pub get 2>&1 | tee -a $GITHUB_WORKSPACE/ci.log
+      - name: Analiz (dart analyze)
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1 | tee -a $GITHUB_WORKSPACE/ci.log
+      - name: Testlar
+        run: flutter test 2>&1 | tee -a $GITHUB_WORKSPACE/ci.log
+      - name: APK build
+        run: |
+          flutter build apk --release \
+            --dart-define=API_URL="$API_URL" \
+            --dart-define=HAS_MAPS_KEY="$HAS_MAPS_KEY" 2>&1 | tee -a $GITHUB_WORKSPACE/ci.log
+          cp build/app/outputs/flutter-apk/app-release.apk $GITHUB_WORKSPACE/radar.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: radar-apk
+          path: radar.apk
+      - name: Release (telefondan yuklab olish uchun)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete android-latest -y --cleanup-tag || true
+          gh release create android-latest radar.apk \
+            --title "Android APK (oxirgi build)" \
+            --notes "Commit: ${GITHUB_SHA::7} · API_URL: ${API_URL}" \
+            --prerelease --target "$GITHUB_SHA"
+      - name: Loglarni ci-logs/mobile branch'iga yozish
+        if: always()
+        working-directory: .
+        run: .github/scripts/publish-log.sh mobile "${{ job.status }}"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
