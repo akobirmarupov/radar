@@ -7,12 +7,16 @@ on:
     paths: ["backend/**", ".github/workflows/backend.yml"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   test:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: backend
+        shell: bash -eo pipefail {0}
     services:
       db:
         image: postgis/postgis:16-3.4
@@ -38,17 +42,23 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gdal-bin libgdal-dev
       - run: pip install -r requirements-dev.txt
       - name: Lint (ruff)
-        run: ruff check --output-format=github . && ruff format --check .
+        run: (ruff check . && ruff format --check .) 2>&1 | tee -a $GITHUB_WORKSPACE/ci.log
       - name: Migratsiyalar to'liqligi
-        run: python manage.py makemigrations --check --dry-run
+        run: python manage.py makemigrations --check --dry-run 2>&1 | tee -a $GITHUB_WORKSPACE/ci.log
       - name: Testlar
-        run: pytest -q
+        run: pytest -q -rf --tb=short 2>&1 | tee -a $GITHUB_WORKSPACE/ci.log
       - name: OpenAPI sxema
         run: python manage.py spectacular --file openapi.yaml
       - uses: actions/upload-artifact@v4
         with:
           name: openapi
           path: backend/openapi.yaml
+      - name: Loglarni ci-logs/backend branch'iga yozish
+        if: always()
+        working-directory: .
+        run: .github/scripts/publish-log.sh backend "${{ job.status }}"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   docker:
     runs-on: ubuntu-latest

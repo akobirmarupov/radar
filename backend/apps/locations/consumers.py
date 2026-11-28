@@ -4,8 +4,6 @@ from collections import deque
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 from django.conf import settings
-from django.core.cache import cache
-from django.utils import timezone
 
 from .broadcast import asend_to_users, user_group
 
@@ -24,13 +22,13 @@ class LocationConsumer(AsyncJsonWebsocketConsumer):
         self.recent = deque()
         self.group = user_group(self.user.id)
         await self.channel_layer.group_add(self.group, self.channel_name)
-        await self._set_online(True)
+        await self._touch_presence()
         await self.send_json({"type": "snapshot", "friends": await self._snapshot()})
 
     async def disconnect(self, code):
         if self.group:
+            # Oflayn holat TTL orqali aniqlanadi: fon servisi HTTP orqali nuqta yuborishda davom etishi mumkin
             await self.channel_layer.group_discard(self.group, self.channel_name)
-            await self._set_online(False)
 
     async def receive_json(self, content, **kwargs):
         if self.token_exp and time.time() > self.token_exp:
@@ -111,39 +109,17 @@ class LocationConsumer(AsyncJsonWebsocketConsumer):
         return out
 
     @database_sync_to_async
-    def _presence_targets(self):
+    def _touch(self):
         from apps.friends.access import viewer_ids_of
 
-        return viewer_ids_of(self.user)
+        from .presence import presence_payload, touch
 
-    @database_sync_to_async
-    def _save_last_seen(self):
-        from apps.accounts.models import User
-
-        now = timezone.now()
-        User.objects.filter(id=self.user.id).update(last_seen_at=now)
-        return now
+        became_online = touch(self.user)
+        if not became_online:
+            return None, []
+        return presence_payload(self.user, True), viewer_ids_of(self.user)
 
     async def _touch_presence(self):
-        key = f"online:{self.user.id}"
-        was_online = await database_sync_to_async(cache.get)(key)
-        await database_sync_to_async(cache.set)(key, 1, settings.PRESENCE_TTL_SECONDS)
-        if not was_online:
-            await self._broadcast_presence(True, await self._save_last_seen())
-
-    async def _set_online(self, online: bool):
-        key = f"online:{self.user.id}"
-        if online:
-            await database_sync_to_async(cache.set)(key, 1, settings.PRESENCE_TTL_SECONDS)
-        else:
-            await database_sync_to_async(cache.delete)(key)
-        await self._broadcast_presence(online, await self._save_last_seen())
-
-    async def _broadcast_presence(self, online, last_seen):
-        payload = {
-            "type": "presence",
-            "user_id": str(self.user.id),
-            "online": online,
-            "last_seen": last_seen.isoformat(),
-        }
-        await asend_to_users(await self._presence_targets(), payload)
+        payload, targets = await self._touch()
+        if payload:
+            await asend_to_users(targets, payload)

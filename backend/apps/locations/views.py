@@ -11,10 +11,11 @@ from rest_framework.views import APIView
 from apps.accounts.models import User
 from apps.core.exceptions import AppError
 from apps.core.models import AuditLog
-from apps.friends.access import can_view, viewable_users
+from apps.friends.access import can_view, viewable_users, viewer_ids_of
 
-from .broadcast import broadcast_location
+from .broadcast import broadcast_location, send_to_users
 from .models import LocationHistory
+from .presence import presence_payload, touch
 from .serializers import BatchSerializer, HistoryPointSerializer, location_for_viewer
 from .services import InvalidPoint, after_ingest, ingest_point
 
@@ -39,6 +40,8 @@ class BatchView(APIView):
         if newest is not None:
             after_ingest(request.user, newest)
             if request.user.is_sharing_active():
+                if touch(request.user):
+                    send_to_users(viewer_ids_of(request.user), presence_payload(request.user))
                 broadcast_location(request.user, newest["last"])
         return Response({"accepted": accepted, "rejected": rejected})
 

@@ -71,8 +71,6 @@ async def test_location_reaches_friend_not_stranger(users):
     assert await c_stranger.receive_nothing(timeout=0.5)
 
     await c_owner.disconnect()
-    pres = await _drain(c_friend, "presence")
-    assert pres["online"] is False
     await c_friend.disconnect()
     await c_stranger.disconnect()
 
