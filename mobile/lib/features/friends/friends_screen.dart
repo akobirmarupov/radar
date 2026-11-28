@@ -98,11 +98,11 @@ class FriendsScreen extends ConsumerWidget {
                                     case 'share_off':
                                       await _act(context, () => n.setSharing(f.id, false));
                                     case 'remove':
-                                      if (await _confirm(context, tr('remove_friend_q'))) {
+                                      if (await _confirm(context, tr('remove_friend_q')) && context.mounted) {
                                         await _act(context, () => n.remove(f.id));
                                       }
                                     case 'block':
-                                      if (await _confirm(context, tr('block_q'))) {
+                                      if (await _confirm(context, tr('block_q')) && context.mounted) {
                                         await _act(context, () => n.block(f.id));
                                       }
                                     case 'unblock':

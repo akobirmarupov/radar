@@ -33,6 +33,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.50.1
           cache: true
       - name: Flutter versiyasi
         run: flutter --version 2>&1 | tee -a $GITHUB_WORKSPACE/ci.log

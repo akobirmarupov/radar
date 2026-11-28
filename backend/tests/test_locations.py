@@ -104,3 +104,13 @@ def test_low_battery_notification(make_user, client_for, befriend):
     c.post("/api/v1/location/batch/", {"points": [point(battery=20, seconds_ago=30)]}, format="json")
     c.post("/api/v1/location/batch/", {"points": [point(battery=14)]}, format="json")
     assert friend.notifications.filter(type="low_battery").count() == 1
+
+
+def test_paused_user_points_not_stored(make_user, client_for):
+    u = make_user()
+    u.settings = {"paused_until": "forever"}
+    u.save()
+    r = client_for(u).post("/api/v1/location/batch/", {"points": [point()]}, format="json")
+    assert r.json()["paused"] is True
+    assert not LastLocation.objects.filter(user=u).exists()
+    assert not LocationHistory.objects.filter(user=u).exists()

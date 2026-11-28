@@ -27,6 +27,9 @@ class BatchView(APIView):
     def post(self, request):
         s = BatchSerializer(data=request.data)
         s.is_valid(raise_exception=True)
+        if not request.user.is_sharing_active():
+            # Ulashish to'xtatilgan: nuqtalar saqlanmaydi (maxfiylik)
+            return Response({"accepted": 0, "rejected": 0, "paused": True})
         accepted, rejected, newest = 0, 0, None
         for p in sorted(s.validated_data["points"], key=lambda x: x["ts"]):
             try:
@@ -39,10 +42,9 @@ class BatchView(APIView):
                 newest = result
         if newest is not None:
             after_ingest(request.user, newest)
-            if request.user.is_sharing_active():
-                if touch(request.user):
-                    send_to_users(viewer_ids_of(request.user), presence_payload(request.user))
-                broadcast_location(request.user, newest["last"])
+            if touch(request.user):
+                send_to_users(viewer_ids_of(request.user), presence_payload(request.user))
+            broadcast_location(request.user, newest["last"])
         return Response({"accepted": accepted, "rejected": rejected})
 
 

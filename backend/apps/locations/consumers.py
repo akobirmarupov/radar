@@ -85,6 +85,8 @@ class LocationConsumer(AsyncJsonWebsocketConsumer):
         from .services import InvalidPoint, after_ingest, ingest_point
 
         self.user.refresh_from_db(fields=["settings", "is_active", "deleted_at"])
+        if not self.user.is_sharing_active():
+            return None, [], None  # ulashish to'xtatilgan — saqlanmaydi
         try:
             result = ingest_point(self.user, data)
         except InvalidPoint as e:
