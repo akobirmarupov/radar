@@ -11,6 +11,7 @@ api_v1 = [
     path("", include("apps.places.urls")),
     path("", include("apps.notifications.urls")),
     path("", include("apps.sos.urls")),
+    path("", include("apps.screen.urls")),
     path("", include("apps.core.urls")),
 ]
 

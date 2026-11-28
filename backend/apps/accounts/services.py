@@ -47,12 +47,15 @@ def delete_account(user: User):
     from apps.friends.models import CircleMember, Friendship, Invite
     from apps.locations.models import LastLocation, LocationHistory
     from apps.places.models import Place, PlaceEvent
+    from apps.screen.models import ScreenConsent
     from apps.sos.models import SOSEvent
 
     LastLocation.objects.filter(user=user).delete()
     LocationHistory.objects.filter(user=user).delete()
     PlaceEvent.objects.filter(user=user).delete()
     SOSEvent.objects.filter(user=user).delete()
+    ScreenConsent.objects.filter(owner=user).delete()
+    ScreenConsent.objects.filter(viewer=user).delete()
     Place.objects.filter(owner=user).delete()
     Friendship.objects.filter(from_user=user).delete()
     Friendship.objects.filter(to_user=user).delete()

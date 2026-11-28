@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "apps.places",
     "apps.notifications",
     "apps.sos",
+    "apps.screen",
 ]
 
 MIDDLEWARE = [
