@@ -138,6 +138,8 @@ T = {
  "perm_battery_body": ("Tizim ilovani to'xtatib qo'ymasligi uchun", "Чтобы система не останавливала приложение", "So the system doesn't stop the app"),
  "perm_location": ("Joylashuv", "Местоположение", "Location"),
  "perm_location_body": ("Do'stlaringiz sizni xaritada ko'rishi uchun", "Чтобы друзья видели вас на карте", "So friends can see you on the map"),
+ "perm_media": ("Media (rasm/video)", "Медиа (фото/видео)", "Media (photos/videos)"),
+ "perm_media_body": ("Rasm va videolarni ko'rish/ulashish uchun", "Для доступа к фото и видео", "To access photos and videos"),
  "perm_notifications": ("Bildirishnomalar", "Уведомления", "Notifications"),
  "perm_notifications_body": ("Takliflar, SOS va joylar haqida xabarlar", "Приглашения, SOS и места", "Invites, SOS and place alerts"),
  "permissions": ("Ruxsatlar", "Разрешения", "Permissions"),

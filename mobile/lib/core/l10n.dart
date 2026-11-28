@@ -152,6 +152,8 @@ const Map<String, Map<String, String>> _t = {
   'perm_battery_body': {'uz': "Tizim ilovani to'xtatib qo'ymasligi uchun", 'ru': "Чтобы система не останавливала приложение", 'en': "So the system doesn't stop the app"},
   'perm_location': {'uz': "Joylashuv", 'ru': "Местоположение", 'en': "Location"},
   'perm_location_body': {'uz': "Do'stlaringiz sizni xaritada ko'rishi uchun", 'ru': "Чтобы друзья видели вас на карте", 'en': "So friends can see you on the map"},
+  'perm_media': {'uz': "Media (rasm/video)", 'ru': "Медиа (фото/видео)", 'en': "Media (photos/videos)"},
+  'perm_media_body': {'uz': "Rasm va videolarni ko'rish/ulashish uchun", 'ru': "Для доступа к фото и видео", 'en': "To access photos and videos"},
   'perm_notifications': {'uz': "Bildirishnomalar", 'ru': "Уведомления", 'en': "Notifications"},
   'perm_notifications_body': {'uz': "Takliflar, SOS va joylar haqida xabarlar", 'ru': "Приглашения, SOS и места", 'en': "Invites, SOS and place alerts"},
   'permissions': {'uz': "Ruxsatlar", 'ru': "Разрешения", 'en': "Permissions"},

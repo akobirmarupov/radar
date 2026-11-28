@@ -21,6 +21,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> with WidgetsBindi
   PermissionStatus _loc = PermissionStatus.denied;
   PermissionStatus _always = PermissionStatus.denied;
   PermissionStatus _notif = PermissionStatus.denied;
+  PermissionStatus _media = PermissionStatus.denied;
   PermissionStatus _battery = PermissionStatus.denied;
 
   @override
@@ -45,12 +46,14 @@ class _PermissionsScreenState extends State<PermissionsScreen> with WidgetsBindi
     final loc = await Permission.locationWhenInUse.status;
     final always = await Permission.locationAlways.status;
     final notif = await Permission.notification.status;
+    final media = await Permission.videos.status;
     final battery = Platform.isAndroid ? await Permission.ignoreBatteryOptimizations.status : PermissionStatus.granted;
     if (!mounted) return;
     setState(() {
       _loc = loc;
       _always = always;
       _notif = notif;
+      _media = media;
       _battery = battery;
     });
   }
@@ -58,6 +61,12 @@ class _PermissionsScreenState extends State<PermissionsScreen> with WidgetsBindi
   Future<void> _request(Permission p) async {
     final s = await p.request();
     if (s.isPermanentlyDenied) await openAppSettings();
+    await _refresh();
+  }
+
+  Future<void> _requestMulti(List<Permission> ps) async {
+    final res = await ps.request();
+    if (res.values.any((s) => s.isPermanentlyDenied)) await openAppSettings();
     await _refresh();
   }
 
@@ -107,8 +116,10 @@ class _PermissionsScreenState extends State<PermissionsScreen> with WidgetsBindi
               _loc.isGranted ? () => _request(Permission.locationAlways) : null),
           _step(3, tr('perm_notifications'), tr('perm_notifications_body'), _notif,
               () => _request(Permission.notification)),
+          _step(4, tr('perm_media'), tr('perm_media_body'), _media,
+              () => _requestMulti([Permission.videos, Permission.photos])),
           if (Platform.isAndroid)
-            _step(4, tr('perm_battery'), tr('perm_battery_body'), _battery,
+            _step(5, tr('perm_battery'), tr('perm_battery_body'), _battery,
                 () => _request(Permission.ignoreBatteryOptimizations)),
           const SizedBox(height: 8),
           if (Platform.isAndroid)
