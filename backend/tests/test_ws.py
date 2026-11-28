@@ -13,7 +13,7 @@ def _token(user):
 
 
 async def _connect(user=None, token=None):
-    tok = token if token is not None else _token(user)
+    tok = token if token is not None else await database_sync_to_async(_token)(user)
     comm = WebsocketCommunicator(application, f"/ws/location/?token={tok}")
     connected, _ = await comm.connect()
     assert connected
