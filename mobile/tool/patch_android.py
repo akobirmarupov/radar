@@ -33,6 +33,9 @@ perm_block = "".join(f'    <uses-permission android:name="{p}" />\n' for p in PE
 if perm_block:
     m = m.replace("    <application", perm_block + "\n    <application", 1)
 m = re.sub(r'android:label="[^"]*"', 'android:label="Radar"', m, count=1)
+# Sinov serveri http:// bo'lishi mumkin (https bo'lmagan lokal server)
+if "usesCleartextTraffic" not in m:
+    m = m.replace('android:label="Radar"', 'android:label="Radar"\n        android:usesCleartextTraffic="true"', 1)
 
 if "com.google.android.geo.API_KEY" not in m:
     extra = '''        <meta-data
