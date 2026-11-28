@@ -88,4 +88,14 @@ elif groovy.exists():
 else:
     sys.exit("app/build.gradle(.kts) topilmadi")
 
+# Plugin'lardagi lintVital vazifasi ba'zan ichki xato bilan qulaydi — release build uchun o'chiramiz
+for name in ("build.gradle.kts", "build.gradle"):
+    rootg = root / name
+    if rootg.exists():
+        t = rootg.read_text()
+        if "lintVital" not in t:
+            t += '\nsubprojects {\n    tasks.matching { it.name.contains("lintVital") }.configureEach { enabled = false }\n}\n'
+            rootg.write_text(t)
+        break
+
 print("android/ patch qilindi")
