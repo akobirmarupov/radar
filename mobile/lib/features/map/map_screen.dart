@@ -141,7 +141,7 @@ class _MapScreenState extends ConsumerState<MapScreen> with SingleTickerProvider
     final accepted = friends.where((f) => f.isAccepted).toList();
 
     return Scaffold(
-      body: Stack(children: [
+      body: Stack(fit: StackFit.expand, children: [
         Positioned.fill(
           child: MapProviderView(
             key: ValueKey(settings.mapProvider),
@@ -152,7 +152,11 @@ class _MapScreenState extends ConsumerState<MapScreen> with SingleTickerProvider
             onMarkerTap: (id) => id == 'me' ? null : _openFriend(id),
           ),
         ),
-        SafeArea(
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Row(children: [
@@ -182,6 +186,7 @@ class _MapScreenState extends ConsumerState<MapScreen> with SingleTickerProvider
                 },
               ),
             ]),
+          ),
           ),
         ),
         if (sos.isNotEmpty)
