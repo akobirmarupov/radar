@@ -148,3 +148,21 @@ def test_unified_error_format(client):
     r = client.get("/api/v1/me/")
     assert r.status_code == 401
     assert set(r.json()) == {"code", "detail"}
+
+
+@override_settings(QUICK_AUTH=True)
+def test_quick_auth_no_sms(client):
+    r = client.post(
+        "/api/v1/auth/quick/",
+        {"phone": "+998901119999", "full_name": "Test Aka", "device": {"device_id": "d9"}},
+        content_type="application/json",
+    )
+    assert r.status_code == 200, r.content
+    assert r.json()["access"] and r.json()["user"]["full_name"] == "Test Aka"
+    r2 = client.post("/api/v1/auth/quick/", {"phone": "+998901119999"}, content_type="application/json")
+    assert r2.json()["user"]["full_name"] == "Test Aka"
+
+
+def test_quick_auth_disabled_by_default(client):
+    r = client.post("/api/v1/auth/quick/", {"phone": "+998901118888"}, content_type="application/json")
+    assert r.status_code == 403

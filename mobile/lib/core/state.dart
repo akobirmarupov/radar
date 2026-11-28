@@ -133,6 +133,22 @@ class AuthNotifier extends Notifier<AuthState> {
     return r.data['is_new'] == true;
   }
 
+  /// SMS'siz kirish: telefon + ism → darhol token.
+  Future<bool> quickSignIn(String phone, String fullName) async {
+    final r = await Api.call((d) async => d.post('/auth/quick/', data: {
+          'phone': phone,
+          'full_name': fullName,
+          'device': {
+            'device_id': await Prefs.deviceId(),
+            'platform': Platform.isIOS ? 'ios' : 'android',
+            'app_version': AppConfig.appVersion,
+          },
+        }));
+    await TokenStorage.save(r.data['access'], r.data['refresh']);
+    state = AuthState(AuthStatus.loggedIn, Me.fromJson(r.data['user']));
+    return r.data['is_new'] == true;
+  }
+
   Future<void> updateProfile({String? fullName, String? color}) async {
     final r = await Api.call((d) => d.patch('/me/', data: {
           if (fullName != null) 'full_name': fullName,

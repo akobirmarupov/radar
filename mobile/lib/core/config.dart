@@ -5,6 +5,8 @@ class AppConfig {
   static const String buildApiUrl =
       String.fromEnvironment('API_URL', defaultValue: 'http://10.0.2.2:8000');
   static const bool hasGoogleMapsKey = bool.fromEnvironment('HAS_MAPS_KEY');
+  /// SMS'siz oddiy kirish (serverda QUICK_AUTH yoqilgan bo'lishi kerak).
+  static const bool simpleAuth = bool.fromEnvironment('SIMPLE_AUTH', defaultValue: true);
   static const String appVersion = '1.0.0';
 
   static const _kApiUrl = 'api_url_override';

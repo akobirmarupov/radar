@@ -16,7 +16,11 @@ class AppConfigView(APIView):
     def get(self, request):
         platform = request.query_params.get("platform", "android")
         cfg = AppConfig.objects.filter(platform=platform).first() or AppConfig(platform=platform)
-        return Response(AppConfigSerializer(cfg).data)
+        from django.conf import settings as dj_settings
+
+        data = AppConfigSerializer(cfg).data
+        data["quick_auth"] = dj_settings.QUICK_AUTH
+        return Response(data)
 
 
 class WhoSeesMeView(APIView):

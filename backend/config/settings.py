@@ -174,6 +174,8 @@ ESKIZ_EMAIL = env("ESKIZ_EMAIL", "")
 ESKIZ_PASSWORD = env("ESKIZ_PASSWORD", "")
 ESKIZ_FROM = env("ESKIZ_FROM", "4546")
 OTP_TEST_CODE = env("OTP_TEST_CODE", "")
+# SMS'siz oddiy kirish (faqat sinov/ichki foydalanish uchun; prod'da o'chiring)
+QUICK_AUTH = env_bool("QUICK_AUTH", False)
 OTP_LENGTH = 6
 OTP_TTL_SECONDS = 120
 OTP_MAX_ATTEMPTS = 5

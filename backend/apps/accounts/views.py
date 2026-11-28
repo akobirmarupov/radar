@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import transaction
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, mixins, status, viewsets
@@ -53,6 +54,39 @@ class OTPVerifyView(APIView):
 
         refresh = RefreshToken.for_user(user)
         AuditLog.log(user, "auth.login", request=request)
+        return Response(
+            {
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
+                "is_new": created or not user.full_name,
+                "user": MeSerializer(user, context={"request": request}).data,
+            }
+        )
+
+
+class QuickAuthView(APIView):
+    """SMS'siz kirish: telefon raqami + ism → darhol token. settings.QUICK_AUTH yoqilgan bo'lsa ishlaydi."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    @extend_schema(request=OTPVerifySerializer)
+    def post(self, request):
+        if not settings.QUICK_AUTH:
+            raise AppError("quick_auth_disabled", "Oddiy kirish o'chirilgan", 403)
+        phone = otp.normalize_phone(request.data.get("phone", ""))
+        full_name = (request.data.get("full_name") or "").strip()[:120]
+        device = request.data.get("device") or {}
+        with transaction.atomic():
+            user, created = User.objects.get_or_create(phone=phone)
+            if not user.is_active:
+                raise AppError("user_blocked", "Hisob bloklangan", 403)
+            if full_name and not user.full_name:
+                user.full_name = full_name
+                user.save(update_fields=["full_name"])
+            services.upsert_device(user, device, request)
+        refresh = RefreshToken.for_user(user)
+        AuditLog.log(user, "auth.quick_login", request=request)
         return Response(
             {
                 "access": str(refresh.access_token),
