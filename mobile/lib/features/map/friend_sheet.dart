@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:geocoding/geocoding.dart';
+import 'package:dio/dio.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/l10n.dart';
@@ -29,13 +29,17 @@ class _FriendSheetState extends ConsumerState<FriendSheet> {
     if (_addrFor == key) return;
     _addrFor = key;
     try {
-      final pm = await placemarkFromCoordinates(l.lat, l.lng);
-      if (pm.isNotEmpty && mounted) {
-        final p = pm.first;
-        setState(() => _address = [p.street, p.subLocality, p.locality]
-            .where((s) => s != null && s.isNotEmpty)
-            .join(', '));
-      }
+      // OpenStreetMap Nominatim orqali teskari geokodlash (API kalit talab qilmaydi)
+      final r = await Dio().get('https://nominatim.openstreetmap.org/reverse',
+          queryParameters: {'lat': l.lat, 'lon': l.lng, 'format': 'jsonv2', 'zoom': 18, 'accept-language': L10n.lang},
+          options: Options(headers: {'User-Agent': 'RadarApp/1.0 (uz.livemap.radar)'}));
+      final a = Map<String, dynamic>.from(r.data['address'] ?? {});
+      final parts = [
+        [a['road'], a['house_number']].where((x) => x != null).join(' '),
+        a['suburb'] ?? a['neighbourhood'],
+        a['city'] ?? a['town'] ?? a['village'],
+      ].where((x) => x != null && x.toString().isNotEmpty).join(', ');
+      if (mounted && parts.isNotEmpty) setState(() => _address = parts);
     } catch (_) {}
   }
 
