@@ -258,7 +258,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
         Padding(
           padding: const EdgeInsets.all(24),
-          child: Text('Radar ${AppConfig.appVersion}', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
+          child: Text('Pro ${AppConfig.appVersion}', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
         ),
       ]),
     );

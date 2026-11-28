@@ -19,7 +19,7 @@ class RadarApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(appSettingsProvider);
     return MaterialApp(
-      title: 'Radar',
+      title: 'Pro',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
@@ -78,7 +78,7 @@ class _GateState extends ConsumerState<_Gate> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.radar, size: 96, color: Theme.of(context).colorScheme.primary),
             const SizedBox(height: 16),
-            Text('Radar', style: Theme.of(context).textTheme.headlineMedium),
+            Text('Pro', style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: 8),
             Text(tr('tagline')),
           ]),
