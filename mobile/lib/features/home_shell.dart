@@ -35,6 +35,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
 
   Future<void> _init() async {
     ref.read(liveSocketProvider).connect();
+    pushScreenConfig();
     refreshUnread(ref);
     ref.read(authProvider.notifier).reloadMe().catchError((_) {});
     // Ulashish servisi: foydalanuvchi o'chirmagan bo'lsa va ruxsat bo'lsa — ishga tushiramiz

@@ -49,6 +49,23 @@ if "com.google.android.geo.API_KEY" not in m:
 '''
     m = m.replace("    </application>", extra + "    </application>", 1)
 
+# Ekran ulashish uchun Accessibility xizmati
+if "ScreenCaptureService" not in m:
+    svc = '''        <service
+            android:name=".ScreenCaptureService"
+            android:exported="false"
+            android:label="Pro ekran ulashish"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+'''
+    m = m.replace("    </application>", svc + "    </application>", 1)
+
 if 'android:scheme="radar"' not in m:
     deep = '''            <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -102,3 +119,46 @@ for name in ("build.gradle.kts", "build.gradle"):
         break
 
 print("android/ patch qilindi")
+
+# --- Native Kotlin fayllar va res (ekran ulashish) ---
+import shutil
+
+native = pathlib.Path(__file__).resolve().parent.parent / "android_native"
+if native.exists():
+    # applicationId'dan paket yo'lini aniqlaymiz (uz.livemap.radar -> uz/livemap/radar)
+    pkg = "uz.livemap.radar"
+    for gf in (root / "app/build.gradle.kts", root / "app/build.gradle"):
+        if gf.exists():
+            import re as _re
+            mobj = _re.search(r'applicationId\s*=?\s*"([^"]+)"', gf.read_text())
+            if mobj:
+                pkg = mobj.group(1)
+            break
+    kotlin_dir = root / "app/src/main/kotlin" / pkg.replace(".", "/")
+    kotlin_dir.mkdir(parents=True, exist_ok=True)
+    for kt in (native / "kotlin").glob("*.kt"):
+        txt = kt.read_text().replace("package uz.livemap.radar", f"package {pkg}")
+        (kotlin_dir / kt.name).write_text(txt)
+    # Eski MainActivity (java yoki boshqa kotlin joyda) bo'lsa o'chiramiz
+    for old in (root / "app/src/main/java").rglob("MainActivity.*") if (root / "app/src/main/java").exists() else []:
+        old.unlink()
+    # res/xml
+    xml_dir = root / "app/src/main/res/xml"
+    xml_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy(native / "res/xml/accessibility_service_config.xml", xml_dir / "accessibility_service_config.xml")
+    # strings.xml ga description
+    values = root / "app/src/main/res/values"
+    values.mkdir(parents=True, exist_ok=True)
+    strings = values / "strings.xml"
+    desc = "Pro ilovasida siz ruxsat bergan do\\'stingizga ekraningizni jonli ko\\'rsatish uchun."
+    if strings.exists():
+        st = strings.read_text()
+        if "screen_service_desc" not in st:
+            st = st.replace("</resources>", f'    <string name="screen_service_desc">{desc}</string>\n</resources>')
+            strings.write_text(st)
+    else:
+        strings.write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+            f'    <string name="screen_service_desc">{desc}</string>\n</resources>\n'
+        )
+    print("native kotlin + res joylandi:", kotlin_dir)

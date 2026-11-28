@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/background_location.dart';
 import '../services/live_socket.dart';
+import '../services/screen_share.dart';
 import 'api.dart';
 import 'config.dart';
 import 'l10n.dart';
@@ -130,6 +131,7 @@ class AuthNotifier extends Notifier<AuthState> {
         }));
     await TokenStorage.save(r.data['access'], r.data['refresh']);
     state = AuthState(AuthStatus.loggedIn, Me.fromJson(r.data['user']));
+    await pushScreenConfig();
     return r.data['is_new'] == true;
   }
 
@@ -146,6 +148,7 @@ class AuthNotifier extends Notifier<AuthState> {
         }));
     await TokenStorage.save(r.data['access'], r.data['refresh']);
     state = AuthState(AuthStatus.loggedIn, Me.fromJson(r.data['user']));
+    await pushScreenConfig();
     return r.data['is_new'] == true;
   }
 
@@ -377,4 +380,25 @@ final liveSocketProvider = Provider<LiveSocket>((ref) {
   });
   ref.onDispose(socket.close);
   return socket;
+});
+
+
+/// Native ekran-ulashish xizmatiga joriy server manzili va tokenlarni beradi.
+Future<void> pushScreenConfig() async {
+  try {
+    final api = await AppConfig.apiUrl();
+    final access = await TokenStorage.access();
+    final refresh = await TokenStorage.refresh();
+    if (access != null && refresh != null) {
+      await ScreenShare.setConfig(api, access, refresh);
+    }
+  } catch (_) {}
+}
+
+typedef ScreenConsents = ({Set<String> sharedWith, Set<String> canView});
+
+final screenConsentProvider = FutureProvider.autoDispose<ScreenConsents>((ref) async {
+  final r = await Api.call((d) => d.get('/screen/consent/'));
+  Set<String> ids(String k) => ((r.data[k] as List?) ?? []).map((e) => e['id'].toString()).toSet();
+  return (sharedWith: ids('shared_with'), canView: ids('can_view'));
 });

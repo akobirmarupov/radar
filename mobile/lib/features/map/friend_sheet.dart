@@ -8,6 +8,7 @@ import '../../core/models.dart';
 import '../../core/state.dart';
 import '../../core/ui.dart';
 import '../history/history_screen.dart';
+import '../screen/screen_view_screen.dart';
 import 'map_provider.dart';
 
 /// Do'st kartasi: manzil, tezlik, batareya, oxirgi yangilanish, «Yo'nalish olish».
@@ -114,6 +115,17 @@ class _FriendSheetState extends ConsumerState<FriendSheet> {
                 MaterialPageRoute(builder: (_) => HistoryScreen(user: f.friend)),
               ),
             ),
+            if (ref.watch(screenConsentProvider).valueOrNull?.canView.contains(f.friend.id) ?? false) ...[
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                icon: const Icon(Icons.screen_share),
+                label: Text(tr('view_screen')),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => ScreenViewScreen(user: f.friend)),
+                ),
+              ),
+            ],
           ] else
             Text(f.theyShare ? tr('no_location_yet') : tr('friend_not_sharing')),
           const Divider(height: 32),

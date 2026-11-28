@@ -9,6 +9,7 @@ import '../../core/state.dart';
 import '../../core/ui.dart';
 import '../../services/background_location.dart';
 import '../auth/profile_screen.dart';
+import '../screen/screen_share_setup_screen.dart';
 import 'battery_guide_screen.dart';
 import 'server_dialog.dart';
 
@@ -173,6 +174,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           leading: const Icon(Icons.visibility_outlined),
           title: Text(tr('who_sees_me')),
           onTap: _whoSeesMe,
+        ),
+        ListTile(
+          leading: const Icon(Icons.screen_share_outlined),
+          title: Text(tr('screen_share')),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ScreenShareSetupScreen())),
         ),
         _Header(tr('notifications')),
         SwitchListTile(
