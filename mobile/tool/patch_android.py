@@ -35,7 +35,7 @@ if perm_block:
 m = re.sub(r'android:label="[^"]*"', 'android:label="Pro"', m, count=1)
 # Sinov serveri http:// bo'lishi mumkin (https bo'lmagan lokal server)
 if "usesCleartextTraffic" not in m:
-    m = m.replace('android:label="Pro"', 'android:label="Radar"\n        android:usesCleartextTraffic="true"', 1)
+    m = m.replace('android:label="Pro"', 'android:label="Pro"\n        android:usesCleartextTraffic="true"', 1)
 
 if "com.google.android.geo.API_KEY" not in m:
     extra = '''        <meta-data
