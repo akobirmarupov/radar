@@ -58,6 +58,19 @@ jobs:
         with:
           name: radar-apk
           path: radar.apk
+      - name: APK'ni apk-drop branch'iga yuklash (SSH orqali olish uchun)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          dir="$(mktemp -d)"
+          cp "$GITHUB_WORKSPACE/radar.apk" "$dir/radar.apk"
+          cd "$dir"
+          git init -q
+          git add radar.apk
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "apk ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/apk-drop
       - name: Release (telefondan yuklab olish uchun)
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         working-directory: .
