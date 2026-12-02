@@ -21,7 +21,7 @@ jobs:
       # Repo Settings → Secrets and variables → Actions:
       #   Variables: API_URL (masalan https://api.domen.uz)
       #   Secrets:   MAPS_API_KEY (Google Maps Android API key, ixtiyoriy)
-      API_URL: ${{ vars.API_URL || 'http://192.168.2.32:8000' }}
+      API_URL: ${{ vars.API_URL || 'https://pm-monitor.uz:8444' }}
       MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
       HAS_MAPS_KEY: ${{ secrets.MAPS_API_KEY != '' }}
     steps:
