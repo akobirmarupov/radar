@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:radar/core/config.dart';
 import 'package:radar/core/l10n.dart';
 import 'package:radar/core/models.dart';
+import 'package:radar/features/guardian/content_filter.dart';
 
 void main() {
   test('tarjima va parametrlar', () {
@@ -31,5 +32,20 @@ void main() {
     expect(f.isAccepted, isTrue);
     expect(f.friend.initials, 'AV');
     expect(f.location!.battery, 50);
+  });
+
+  test('ContentFilter — 18+ domen bloklanadi', () {
+    expect(ContentFilter.checkUrl('https://www.pornhub.com/x')?.category, 'adult_content');
+    expect(ContentFilter.checkUrl('https://xvideos.com')?.risk, 'high');
+    expect(ContentFilter.checkUrl('https://1xbet.com')?.category, 'gambling');
+    expect(ContentFilter.checkUrl('https://www.wikipedia.org'), isNull);
+    expect(ContentFilter.checkUrl('https://news.uz'), isNull);
+  });
+
+  test('ContentFilter — sahifa matni', () {
+    expect(ContentFilter.checkText('Learn math and science here'), isNull);
+    expect(ContentFilter.checkText('free porn xxx hardcore video')?.category, 'adult_content');
+    expect(ContentFilter.checkText('how to kill myself tonight')?.category, 'self_harm');
+    expect(ContentFilter.checkText('buy cocaine online cheap')?.risk, 'high');
   });
 }

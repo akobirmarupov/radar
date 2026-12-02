@@ -9,6 +9,7 @@ import '../../core/state.dart';
 import '../../core/ui.dart';
 import '../../services/background_location.dart';
 import '../auth/profile_screen.dart';
+import '../guardian/guardian_entry_screen.dart';
 import '../screen/screen_share_setup_screen.dart';
 import 'battery_guide_screen.dart';
 import 'server_dialog.dart';
@@ -179,6 +180,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           leading: const Icon(Icons.screen_share_outlined),
           title: Text(tr('screen_share')),
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ScreenShareSetupScreen())),
+        ),
+        ListTile(
+          leading: const Icon(Icons.family_restroom),
+          title: Text(tr('family_safety')),
+          subtitle: Text(tr('family_safety_desc')),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GuardianEntryScreen())),
         ),
         _Header(tr('notifications')),
         SwitchListTile(

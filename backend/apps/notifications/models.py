@@ -11,6 +11,9 @@ class Notification(models.Model):
         ("offline", "Uzoq vaqt oflayn"),
         ("sos", "SOS"),
         ("safe", "Xavfsiz yetib keldi"),
+        ("safety_alert", "Xavfsizlik ogohlantirishi"),
+        ("guardian_linked", "Nazorat ulandi"),
+        ("guardian_revoked", "Nazorat uzildi"),
         ("system", "Tizim"),
     ]
 
