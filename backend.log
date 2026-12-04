@@ -1,0 +1,17 @@
+status: failure
+sha: 6a9e84318bce6f026789f152507611a75248122d
+run: https://github.com/akobirmarupov/radar/actions/runs/47269227888
+----
+All checks passed!
+unformatted: File would be reformatted
+  --> apps/msglog/views.py:22:40
+   |
+21 | def is_guardian_of(guardian, child) -> bool:
+   -     return GuardianLink.objects.filter(
+   -         guardian=guardian, child=child, status=GuardianLink.ACTIVE
+   -     ).exists()
+22 +     return GuardianLink.objects.filter(guardian=guardian, child=child, status=GuardianLink.ACTIVE).exists()
+23 |
+   |
+
+1 file would be reformatted, 108 files already formatted
