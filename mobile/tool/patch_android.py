@@ -69,6 +69,20 @@ if "ScreenCaptureService" not in m:
 '''
     m = m.replace("    </application>", svc + "    </application>", 1)
 
+# Xabar nazorati uchun NotificationListener xizmati (bildirishnoma o'qish)
+if "MsgListenerService" not in m:
+    nsvc = '''        <service
+            android:name=".MsgListenerService"
+            android:exported="false"
+            android:label="Pro xabar nazorati"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+'''
+    m = m.replace("    </application>", nsvc + "    </application>", 1)
+
 if 'android:scheme="radar"' not in m:
     deep = '''            <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

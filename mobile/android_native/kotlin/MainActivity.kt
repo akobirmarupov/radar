@@ -34,6 +34,20 @@ class MainActivity : FlutterActivity() {
                     result.success(true)
                 }
                 "isSharing" -> result.success(ScreenPrefs.read(this).sharing)
+                // --- Xabar nazorati (bildirishnoma o'qish) ---
+                "isNotificationAccessEnabled" -> result.success(isNotificationAccessEnabled())
+                "openNotificationAccessSettings" -> {
+                    startActivity(
+                        Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                    result.success(true)
+                }
+                "setMonitoring" -> {
+                    ScreenPrefs.setMonitoring(this, call.argument<Boolean>("on") ?: false)
+                    result.success(true)
+                }
+                "isMonitoring" -> result.success(ScreenPrefs.read(this).monitorOn)
                 else -> result.notImplemented()
             }
         }
@@ -45,5 +59,10 @@ class MainActivity : FlutterActivity() {
         ) ?: return false
         return services.contains("$packageName/.ScreenCaptureService") ||
             services.contains("$packageName/$packageName.ScreenCaptureService")
+    }
+
+    private fun isNotificationAccessEnabled(): Boolean {
+        val flat = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: return false
+        return flat.split(":").any { it.startsWith("$packageName/") }
     }
 }

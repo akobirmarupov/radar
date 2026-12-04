@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n.dart';
 import '../../core/ui.dart';
+import '../monitor/child_messages_screen.dart';
 import 'guardian_api.dart';
 
 class ParentScreen extends StatefulWidget {
@@ -144,10 +145,15 @@ class _ParentScreenState extends State<ParentScreen> with SingleTickerProviderSt
             ListTile(
               leading: const CircleAvatar(child: Icon(Icons.phone_android)),
               title: Text(c.childDisplay),
-              subtitle: Text(tr('supervision_active_banner')),
+              subtitle: const Text('Xabarlarni ko\'rish uchun bosing'),
               trailing: c.unhandledAlerts > 0
                   ? CircleAvatar(radius: 12, backgroundColor: Colors.red, child: Text('${c.unhandledAlerts}', style: const TextStyle(fontSize: 12, color: Colors.white)))
-                  : const Icon(Icons.check_circle, color: Colors.green),
+                  : const Icon(Icons.chevron_right, color: Colors.grey),
+              onTap: c.childId.isEmpty
+                  ? null
+                  : () => Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => ChildMessagesScreen(childId: c.childId, title: c.childDisplay),
+                      )),
             ),
         ],
       ),

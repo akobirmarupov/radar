@@ -8,6 +8,7 @@ class GuardianLink {
     required this.status,
     required this.guardianName,
     required this.childName,
+    required this.childId,
     required this.childLabel,
     required this.unhandledAlerts,
     required this.alertCategories,
@@ -18,6 +19,7 @@ class GuardianLink {
   final String status;
   final String guardianName;
   final String childName;
+  final String childId;
   final String childLabel;
   final int unhandledAlerts;
   final List<String> alertCategories;
@@ -32,6 +34,7 @@ class GuardianLink {
         status: j['status'] as String? ?? 'active',
         guardianName: _name(j['guardian'] as Map?),
         childName: _name(j['child'] as Map?),
+        childId: ((j['child'] as Map?)?['id'] as String?) ?? '',
         childLabel: (j['child_label'] as String?) ?? '',
         unhandledAlerts: (j['unhandled_alerts'] as int?) ?? 0,
         alertCategories:

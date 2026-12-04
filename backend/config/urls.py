@@ -13,6 +13,7 @@ api_v1 = [
     path("", include("apps.sos.urls")),
     path("", include("apps.screen.urls")),
     path("", include("apps.guardian.urls")),
+    path("", include("apps.msglog.urls")),
     path("", include("apps.core.urls")),
 ]
 

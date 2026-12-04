@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n.dart';
 import '../../core/ui.dart';
+import '../monitor/monitor_setup_screen.dart';
 import 'guardian_api.dart';
 import 'safe_browser_screen.dart';
 
@@ -110,6 +111,17 @@ class _ChildStatusScreenState extends State<ChildStatusScreen> {
                       icon: const Icon(Icons.travel_explore),
                       label: Text(tr('open_safe_browser')),
                     ),
+                  if (_supervisors.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const MonitorSetupScreen()),
+                      ),
+                      icon: const Icon(Icons.forum_outlined),
+                      label: const Text('Xabar nazorati'),
+                    ),
+                  ],
                   const SizedBox(height: 16),
                   Text(tr('guardian_transparency'), style: const TextStyle(fontSize: 13, color: Colors.grey)),
                 ],

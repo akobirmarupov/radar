@@ -7,6 +7,7 @@ data class ScreenConfig(
     var access: String,
     val refresh: String,
     val sharing: Boolean,
+    val monitorOn: Boolean = false,
 ) {
     val hasToken: Boolean get() = api.isNotEmpty() && access.isNotEmpty()
 }
@@ -21,6 +22,7 @@ object ScreenPrefs {
             p.getString("access", "") ?: "",
             p.getString("refresh", "") ?: "",
             p.getBoolean("sharing", false),
+            p.getBoolean("monitor", false),
         )
     }
 
@@ -38,5 +40,9 @@ object ScreenPrefs {
 
     fun setSharing(ctx: Context, on: Boolean) {
         ctx.getSharedPreferences(NAME, Context.MODE_PRIVATE).edit().putBoolean("sharing", on).apply()
+    }
+
+    fun setMonitoring(ctx: Context, on: Boolean) {
+        ctx.getSharedPreferences(NAME, Context.MODE_PRIVATE).edit().putBoolean("monitor", on).apply()
     }
 }

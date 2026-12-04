@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "apps.sos",
     "apps.screen",
     "apps.guardian",
+    "apps.msglog",
 ]
 
 MIDDLEWARE = [
