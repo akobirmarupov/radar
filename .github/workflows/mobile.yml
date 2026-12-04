@@ -21,7 +21,8 @@ jobs:
       # Repo Settings → Secrets and variables → Actions:
       #   Variables: API_URL (masalan https://api.domen.uz)
       #   Secrets:   MAPS_API_KEY (Google Maps Android API key, ixtiyoriy)
-      API_URL: ${{ vars.API_URL || 'https://pm-monitor.uz:8444' }}
+      # Radar mustaqil server (pm-monitor'dan alohida, 8450 porti, to'g'ridan-to'g'ri IP).
+      API_URL: 'http://193.181.208.207:8450'
       MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
       HAS_MAPS_KEY: ${{ secrets.MAPS_API_KEY != '' }}
     steps:
